@@ -3,8 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>عالم المرح الصغير</title>
+  <title>أسرار المتاهة والماء</title>
   <style>
+    :root {
+      --bg-1: #0b132b;
+      --bg-2: #1c2541;
+      --panel: rgba(255, 255, 255, 0.08);
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --warn: #fb7185;
+      --text: #f8fafc;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -17,378 +28,830 @@
       margin: 0;
       min-height: 100dvh;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: linear-gradient(180deg, #fff6e5 0%, #e8f7ff 100%);
-      color: #2b2d42;
+      background: radial-gradient(circle at top, #1f335c 0%, var(--bg-1) 65%);
+      color: var(--text);
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow-x: hidden;
     }
 
     header {
       display: flex;
-      gap: 10px;
-      padding: 12px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-      z-index: 10;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(11, 19, 43, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
 
-    .tab-btn {
-      flex: 1;
-      border: none;
-      border-radius: 18px;
-      padding: 14px 8px;
-      font-size: 1.05rem;
+    .mode-btn {
+      flex: 1 1 140px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 12px 10px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
-      background: #f1f5f9;
-      color: #334155;
-      transition: transform 0.12s ease, background 0.2s ease;
     }
 
-    .tab-btn.active {
-      background: #ff7b54;
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(255, 123, 84, 0.35);
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
     }
 
-    .tab-btn:active {
-      transform: scale(0.95);
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .level-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .pill.active {
+      background: var(--gold);
+      color: #0f172a;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #0f172a;
+      background: var(--gold);
+      font-size: 0.9rem;
+    }
+
+    .action-btn.secondary {
+      background: #e2e8f0;
+    }
+
+    .mystery-banner {
+      margin: 8px 12px 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(251, 191, 36, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .pointer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+      animation: pulseGlow 1.1s infinite alternate;
+      white-space: nowrap;
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(0.97); box-shadow: 0 0 0px rgba(251, 191, 36, 0.3); }
+      to { transform: scale(1.04); box-shadow: 0 0 18px rgba(251, 191, 36, 0.9); }
     }
 
     main {
-      position: relative;
       flex: 1;
+      padding: 12px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow: hidden;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .view {
+    .panel {
       display: none;
-      width: 100%;
-      height: 100%;
-    }
-
-    .view.active {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* وضع البالونات */
-    #balloon-stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 28px;
-      background: radial-gradient(circle at top, #ffffff 0%, #dff4ff 100%);
-      border: 4px solid #fff;
-      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.04);
-      overflow: hidden;
-    }
-
-    .balloon {
-      position: absolute;
-      bottom: -140px;
-      width: 96px;
-      height: 122px;
-      border-radius: 50% 50% 46% 46%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.3rem;
-      cursor: pointer;
-      box-shadow: inset -10px -12px 18px rgba(0, 0, 0, 0.12), 0 10px 18px rgba(0, 0, 0, 0.1);
-      animation: floatUp var(--dur, 6s) linear forwards;
-    }
-
-    .balloon::after {
-      content: "";
-      position: absolute;
-      bottom: -26px;
-      width: 3px;
-      height: 28px;
-      background: rgba(0, 0, 0, 0.22);
-    }
-
-    @keyframes floatUp {
-      from {
-        transform: translateY(0) translateX(0) rotate(-3deg);
-      }
-      50% {
-        transform: translateY(-55vh) translateX(var(--sway, 18px)) rotate(3deg);
-      }
-      to {
-        transform: translateY(-120vh) translateX(0) rotate(-2deg);
-      }
-    }
-
-    .spark {
-      position: absolute;
-      font-size: 2rem;
-      pointer-events: none;
-      animation: popSpark 0.65s ease-out forwards;
-    }
-
-    @keyframes popSpark {
-      0% { transform: scale(0.5); opacity: 1; }
-      100% { transform: scale(2.1) translateY(-35px); opacity: 0; }
-    }
-
-    /* وضع الحيوانات */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(130px, 1fr));
-      gap: 18px;
-      width: 100%;
-      max-width: 520px;
-    }
-
-    .big-card {
-      border: none;
-      border-radius: 30px;
-      padding: 26px 12px;
-      background: #fff;
-      box-shadow: 0 10px 0 #e2e8f0, 0 16px 24px rgba(0, 0, 0, 0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-
-    .big-card .emoji {
-      font-size: 4.5rem;
-      line-height: 1;
-    }
-
-    .big-card .label {
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-
-    .big-card:active {
-      transform: translateY(8px);
-      box-shadow: 0 2px 0 #cbd5e1, 0 6px 12px rgba(0, 0, 0, 0.08);
-    }
-
-    /* وضع البيانو */
-    .piano-row {
-      display: flex;
-      gap: 10px;
-      width: 100%;
-      max-width: 640px;
-      height: 62vh;
-      max-height: 360px;
-    }
-
-    .key-btn {
       flex: 1;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* المتاهة الضخمة */
+    .maze-wrap {
+      width: 100%;
+      max-height: 54vh;
+      overflow: auto;
+      border-radius: 20px;
+      background: #070d1d;
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .maze-grid {
+      display: grid;
+      gap: 3px;
+    }
+
+    .cell {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .cell.wall {
+      background: #1e293b;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .cell.floor {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .cell.fog {
+      background: #050811;
+      color: transparent;
+      border-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .cell.hint-path {
+      background: rgba(251, 191, 36, 0.28);
+      box-shadow: inset 0 0 12px rgba(251, 191, 36, 0.85);
+    }
+
+    .cell.next-guide {
+      outline: 3px solid var(--gold);
+      box-shadow: 0 0 16px var(--gold);
+      animation: pulseGlow 0.9s infinite alternate;
+      z-index: 2;
+    }
+
+    .cell.player {
+      background: radial-gradient(circle, #38bdf8, #0284c7);
+      box-shadow: 0 0 18px #38bdf8;
+      z-index: 4;
+    }
+
+    .cell.goal {
+      background: radial-gradient(circle, #fde047, #d97706);
+      box-shadow: 0 0 18px #facc15;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      grid-template-rows: repeat(2, 64px);
+      gap: 8px;
+      justify-content: center;
+      margin-top: auto;
+    }
+
+    .dir-btn {
       border: none;
-      border-radius: 0 0 28px 28px;
-      font-size: 2rem;
-      font-weight: 900;
+      border-radius: 18px;
+      background: #1e293b;
       color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.16);
+      box-shadow: 0 6px 0 #090d16;
+    }
+
+    .dir-btn.guide-dir {
+      background: #ca8a04;
+      color: #090d16;
+      box-shadow: 0 6px 0 #713f12, 0 0 22px var(--gold);
+      animation: pulseGlow 0.85s infinite alternate;
+    }
+
+    .dir-btn:active {
+      transform: translateY(4px);
+    }
+
+    /* لعبة سكب المياه */
+    .water-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      min-height: 330px;
+    }
+
+    .jug-card {
+      width: 122px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 3px solid transparent;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+
+    .jug-card.selected {
+      border-color: var(--ok);
+      transform: translateY(-8px);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.55);
+    }
+
+    .jug-card.guide-source {
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.9);
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+
+    .jug-card.guide-target {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.95);
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+
+    .jug-vessel {
+      position: relative;
+      width: 86px;
+      height: 170px;
+      border: 4px solid rgba(226, 232, 240, 0.85);
+      border-top: none;
+      border-radius: 0 0 24px 24px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 24px;
-      transition: transform 0.08s ease;
     }
 
-    .key-btn:active {
-      transform: translateY(8px);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+    .jug-water {
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      transition: height 0.35s ease;
+      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 0.35);
     }
 
-    .score-pill {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      background: rgba(255, 255, 255, 0.92);
-      padding: 8px 16px;
-      border-radius: 999px;
+    .jug-label {
       font-weight: 800;
-      font-size: 1.1rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      z-index: 5;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .jug-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .win-toast {
+      position: fixed;
+      inset: auto 16px 20px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 18px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 50;
     }
   </style>
 </head>
 <body>
   <header>
-    <button class="tab-btn active" data-view="balloons">🎈 بالونات</button>
-    <button class="tab-btn" data-view="animals">🐾 حيوانات</button>
-    <button class="tab-btn" data-view="piano">🎵 موسيقى</button>
+    <button class="mode-btn active" data-mode="maze">🧭 المتاهة الضخمة</button>
+    <button class="mode-btn" data-mode="water">🫗 سكب المياه الغامض</button>
   </header>
 
+  <div class="mystery-banner">
+    <div id="mystery-text">استعدي يا بطلة! اكتشفي الكنز المضيء.</div>
+    <div class="pointer-badge" id="pointer-badge">👇 توجيه ذكي</div>
+  </div>
+
+  <div class="toolbar">
+    <div class="level-pills" id="level-pills"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="action-btn" id="guide-btn">✨ ورّيني الطريق</button>
+      <button class="action-btn secondary" id="reset-btn">🔄 إعادة</button>
+      <button class="action-btn secondary" id="voice-btn">🔊 نطق</button>
+    </div>
+  </div>
+
   <main>
-    <section id="balloons" class="view active">
-      <div id="balloon-stage">
-        <div class="score-pill">⭐ <span id="score">0</span></div>
+    <section id="panel-maze" class="panel active">
+      <div class="maze-wrap">
+        <div class="maze-grid" id="maze-grid"></div>
+      </div>
+      <div class="dpad">
+        <div></div>
+        <button class="dir-btn" data-dir="up">⬆️</button>
+        <div></div>
+        <button class="dir-btn" data-dir="left">⬅️</button>
+        <button class="dir-btn" data-dir="down">⬇️</button>
+        <button class="dir-btn" data-dir="right">➡️</button>
       </div>
     </section>
 
-    <section id="animals" class="view">
-      <div class="grid-2" id="animals-grid"></div>
-    </section>
-
-    <section id="piano" class="view">
-      <div class="piano-row" id="piano-row"></div>
+    <section id="panel-water" class="panel">
+      <div class="water-stage" id="water-stage"></div>
     </section>
   </main>
 
+  <div class="win-toast" id="win-toast"></div>
+
   <script>
+    let voiceEnabled = true;
+    let currentMode = "maze";
+    let mazeLevelIdx = 0;
+    let waterLevelIdx = 0;
+    let showFullGuide = false;
+
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let ctx = null;
-
-    function ensureAudio() {
-      if (!ctx) ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-    }
-
-    function playTone(freq, type = "sine", duration = 0.25, volume = 0.22) {
-      ensureAudio();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+    let actx = null;
+    function chime(freq = 520, dur = 0.18, type = "triangle") {
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === "suspended") actx.resume();
+      const osc = actx.createOscillator();
+      const g = actx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(volume, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(0.18, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      osc.connect(g);
+      g.connect(actx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + duration);
+      osc.stop(actx.currentTime + dur);
     }
 
-    function playPop() {
-      ensureAudio();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(320, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.28, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.12);
+    function speak(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      u.rate = 0.98;
+      speechSynthesis.speak(u);
     }
 
-    // التنقل بين الأوضاع
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        ensureAudio();
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.view).classList.add("active");
-      });
-    });
+    function toast(msg) {
+      const el = document.getElementById("win-toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => (el.style.display = "none"), 2600);
+    }
 
-    // 1. البالونات
-    const stage = document.getElementById("balloon-stage");
-    const scoreEl = document.getElementById("score");
-    let score = 0;
-
-    const balloonPalette = [
-      { bg: "#ff6b6b", icon: "⭐" },
-      { bg: "#ffd166", icon: "💛" },
-      { bg: "#4ecdc4", icon: "🌸" },
-      { bg: "#a78bfa", icon: "🦋" },
-      { bg: "#ff9f1c", icon: "☀️" }
+    // متاهات ضخمة متدرجة (1 = جدار، 0 = ممر، 2 = مفتاح/نجمة، 3 = بوابة الكنز)
+    const MAZE_LEVELS = [
+      {
+        name: "متاهة 1 (11×11)",
+        fog: true,
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1],
+          [1,0,0,0,1,0,0,0,2,0,1],
+          [1,0,1,0,1,0,1,1,1,0,1],
+          [1,0,1,0,0,0,0,0,1,0,1],
+          [1,0,1,1,1,1,1,0,1,0,1],
+          [1,0,0,0,0,0,1,0,0,0,1],
+          [1,1,1,0,1,0,1,1,1,0,1],
+          [1,2,0,0,1,0,0,0,0,0,1],
+          [1,0,1,1,1,1,1,0,1,0,1],
+          [1,0,0,0,0,0,0,0,1,3,1],
+          [1,1,1,1,1,1,1,1,1,1,1]
+        ]
+      },
+      {
+        name: "متاهة 2 (13×13)",
+        fog: true,
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,0,0,0,0,0,1,0,0,0,2,0,1],
+          [1,0,1,1,1,0,1,0,1,1,1,0,1],
+          [1,0,1,2,0,0,0,0,1,0,0,0,1],
+          [1,0,1,0,1,1,1,0,1,0,1,1,1],
+          [1,0,0,0,1,0,0,0,0,0,0,0,1],
+          [1,1,1,0,1,0,1,1,1,1,1,0,1],
+          [1,0,0,0,0,0,1,2,0,0,1,0,1],
+          [1,0,1,1,1,0,1,0,1,0,1,0,1],
+          [1,0,0,0,1,0,0,0,1,0,0,0,1],
+          [1,1,1,0,1,1,1,0,1,1,1,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,3,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ]
+      },
+      {
+        name: "متاهة 3 (15×15)",
+        fog: true,
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,0,0,0,1,0,0,0,0,0,1,0,2,0,1],
+          [1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
+          [1,0,1,0,0,0,1,2,0,0,0,0,1,0,1],
+          [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
+          [1,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+          [1,1,1,0,1,1,1,0,1,0,1,1,1,0,1],
+          [1,2,0,0,1,0,0,0,0,0,1,0,0,0,1],
+          [1,0,1,1,1,0,1,1,1,0,1,0,1,1,1],
+          [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+          [1,1,1,0,1,1,1,0,1,1,1,1,1,0,1],
+          [1,0,0,0,1,2,0,0,0,0,0,0,1,0,1],
+          [1,0,1,1,1,0,1,1,1,1,1,0,1,0,1],
+          [1,0,0,0,0,0,0,0,0,0,1,0,0,3,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ]
+      }
     ];
 
-    function spawnBalloon() {
-      if (!document.getElementById("balloons").classList.contains("active")) return;
-      const item = balloonPalette[Math.floor(Math.random() * balloonPalette.length)];
-      const balloon = document.createElement("div");
-      balloon.className = "balloon";
-      balloon.style.background = item.bg;
-      balloon.style.left = Math.max(6, Math.random() * 76) + "%";
-      balloon.style.setProperty("--dur", (5.2 + Math.random() * 3.5) + "s");
-      balloon.style.setProperty("--sway", (Math.random() > 0.5 ? 24 : -24) + "px");
-      balloon.textContent = item.icon;
+    let mazeState = { r: 1, c: 1, keys: 0, totalKeys: 0, grid: [], nextDir: null, path: [] };
 
-      const popHandler = (e) => {
-        e.stopPropagation();
-        playPop();
-        score += 1;
-        scoreEl.textContent = score;
-
-        const rect = balloon.getBoundingClientRect();
-        const sRect = stage.getBoundingClientRect();
-        const spark = document.createElement("div");
-        spark.className = "spark";
-        spark.textContent = "✨";
-        spark.style.left = (rect.left - sRect.left + 24) + "px";
-        spark.style.top = (rect.top - sRect.top + 20) + "px";
-        stage.appendChild(spark);
-        setTimeout(() => spark.remove(), 700);
-
-        balloon.remove();
-      };
-
-      balloon.addEventListener("pointerdown", popHandler);
-      balloon.addEventListener("animationend", () => balloon.remove());
-      stage.appendChild(balloon);
+    function initMaze() {
+      const lvl = MAZE_LEVELS[mazeLevelIdx];
+      mazeState.grid = lvl.grid.map((row) => [...row]);
+      mazeState.r = 1;
+      mazeState.c = 1;
+      mazeState.keys = 0;
+      mazeState.totalKeys = 0;
+      for (const row of mazeState.grid) {
+        for (const v of row) if (v === 2) mazeState.totalKeys++;
+      }
+      computeMazeGuide();
+      renderMaze();
+      const msg = `اجمعي ${mazeState.totalKeys} نجوم غامضة ثم افتحي الكنز!`;
+      document.getElementById("mystery-text").textContent = msg;
+      speak(msg);
     }
 
-    for (let i = 0; i < 4; i++) setTimeout(spawnBalloon, i * 450);
-    setInterval(spawnBalloon, 1150);
+    function computeMazeGuide() {
+      const g = mazeState.grid;
+      const rows = g.length, cols = g[0].length;
+      const targetVal = mazeState.keys < mazeState.totalKeys ? 2 : 3;
 
-    // 2. الحيوانات
-    const animals = [
-      { emoji: "🐱", label: "قطة", freq: 660, type: "sine" },
-      { emoji: "🐶", label: "كلب", freq: 240, type: "sawtooth" },
-      { emoji: "🐮", label: "بقرة", freq: 145, type: "triangle" },
-      { emoji: "🦆", label: "بطة", freq: 430, type: "square" }
-    ];
-    const animalsGrid = document.getElementById("animals-grid");
-    animals.forEach((a) => {
-      const card = document.createElement("button");
-      card.className = "big-card";
-      card.innerHTML = `<span class="emoji">${a.emoji}</span><span class="label">${a.label}</span>`;
-      card.addEventListener("pointerdown", () => {
-        playTone(a.freq, a.type, 0.35, 0.16);
-        if ("speechSynthesis" in window) {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(a.label);
-          u.lang = "ar-SA";
-          speechSynthesis.speak(u);
+      const queue = [[mazeState.r, mazeState.c, []]];
+      const visited = new Set([`${mazeState.r},${mazeState.c}`]);
+      const dirs = [
+        [-1, 0, "up", "فوق"],
+        [1, 0, "down", "تحت"],
+        [0, 1, "right", "يمين"],
+        [0, -1, "left", "يسار"]
+      ];
+
+      while (queue.length) {
+        const [r, c, path] = queue.shift();
+        if (g[r][c] === targetVal) {
+          mazeState.path = path.map((p) => p.cell);
+          mazeState.nextDir = path[0] || null;
+          return;
         }
+        for (const [dr, dc, dir, ar] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          const key = `${nr},${nc}`;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && g[nr][nc] !== 1 && !visited.has(key)) {
+            visited.add(key);
+            queue.push([nr, nc, [...path, { dir, ar, cell: `${nr},${nc}` }]]);
+          }
+        }
+      }
+      mazeState.path = [];
+      mazeState.nextDir = null;
+    }
+
+    function renderMaze() {
+      const lvl = MAZE_LEVELS[mazeLevelIdx];
+      const gridEl = document.getElementById("maze-grid");
+      const cols = mazeState.grid[0].length;
+      gridEl.style.gridTemplateColumns = `repeat(${cols}, 34px)`;
+      gridEl.innerHTML = "";
+
+      const pathSet = new Set(mazeState.path);
+      const nextCell = mazeState.path[0] || "";
+
+      for (let r = 0; r < mazeState.grid.length; r++) {
+        for (let c = 0; c < cols; c++) {
+          const v = mazeState.grid[r][c];
+          const div = document.createElement("div");
+          div.className = "cell";
+          const dist = Math.abs(r - mazeState.r) + Math.abs(c - mazeState.c);
+          const isFog = lvl.fog && dist > 3 && v !== 3;
+
+          if (v === 1) div.classList.add("wall");
+          else div.classList.add("floor");
+
+          if (isFog) div.classList.add("fog");
+
+          const key = `${r},${c}`;
+          if (!isFog && showFullGuide && pathSet.has(key)) div.classList.add("hint-path");
+          if (key === nextCell) div.classList.add("next-guide");
+
+          if (r === mazeState.r && c === mazeState.c) {
+            div.classList.add("player");
+            div.textContent = "🧭";
+          } else if (v === 2 && !isFog) {
+            div.textContent = "⭐";
+          } else if (v === 3) {
+            div.classList.add("goal");
+            div.textContent = mazeState.keys >= mazeState.totalKeys ? "🏆" : "🔒";
+          }
+          gridEl.appendChild(div);
+        }
+      }
+
+      document.querySelectorAll(".dir-btn").forEach((b) => {
+        b.classList.toggle("guide-dir", mazeState.nextDir && b.dataset.dir === mazeState.nextDir.dir);
       });
-      animalsGrid.appendChild(card);
+
+      const badge = document.getElementById("pointer-badge");
+      if (mazeState.nextDir) {
+        badge.textContent = `👇 اتحركي ${mazeState.nextDir.ar} (نجوم ${mazeState.keys}/${mazeState.totalKeys})`;
+      }
+    }
+
+    function moveMaze(dir) {
+      const map = { up: [-1, 0, "فوق"], down: [1, 0, "تحت"], left: [0, -1, "يسار"], right: [0, 1, "يمين"] };
+      const [dr, dc, ar] = map[dir];
+      const nr = mazeState.r + dr, nc = mazeState.c + dc;
+      const g = mazeState.grid;
+      if (!g[nr] || g[nr][nc] === 1) {
+        chime(180, 0.12, "sawtooth");
+        return;
+      }
+      mazeState.r = nr;
+      mazeState.c = nc;
+      chime(440 + mazeState.keys * 80, 0.14);
+
+      if (g[nr][nc] === 2) {
+        g[nr][nc] = 0;
+        mazeState.keys++;
+        chime(780, 0.26, "sine");
+        speak(`نجمة ${mazeState.keys}`);
+      } else if (g[nr][nc] === 3) {
+        if (mazeState.keys >= mazeState.totalKeys) {
+          chime(920, 0.45, "triangle");
+          toast("🎉 ممتاز! فتحتِ الكنز الغامض!");
+          speak("ممتاز! فتحت الكنز!");
+          setTimeout(() => {
+            mazeLevelIdx = (mazeLevelIdx + 1) % MAZE_LEVELS.length;
+            buildLevelPills();
+            initMaze();
+          }, 1600);
+          return;
+        } else {
+          speak(`اجمعي باقي النجوم أولاً`);
+        }
+      } else {
+        speak(ar);
+      }
+
+      computeMazeGuide();
+      renderMaze();
+    }
+
+    // ألعاب سكب المياه (توسّع في السعات + أواني غامضة)
+    const WATER_LEVELS = [
+      {
+        name: "تحدي 1 (هدف 4)",
+        target: 4,
+        mystery: false,
+        jugs: [
+          { name: "كوب صغير", cap: 3, cur: 0 },
+          { name: "إبريق وسط", cap: 5, cur: 5 },
+          { name: "وعاء كبير", cap: 8, cur: 0 }
+        ]
+      },
+      {
+        name: "تحدي 2 (سر السعة)",
+        target: 6,
+        mystery: true,
+        jugs: [
+          { name: "كوب غامض", cap: 4, cur: 0 },
+          { name: "جركن ضخم", cap: 9, cur: 9 },
+          { name: "كوب متوسط", cap: 5, cur: 0 }
+        ]
+      },
+      {
+        name: "تحدي 3 (4 أواني)",
+        target: 7,
+        mystery: true,
+        jugs: [
+          { name: "قطّارة", cap: 2, cur: 0 },
+          { name: "إبريق", cap: 5, cur: 0 },
+          { name: "دلو", cap: 10, cur: 10 },
+          { name: "كأس", cap: 3, cur: 0 }
+        ]
+      }
+    ];
+
+    let waterState = { jugs: [], selected: null, revealed: [] };
+
+    function initWater() {
+      const lvl = WATER_LEVELS[waterLevelIdx];
+      waterState.jugs = lvl.jugs.map((j) => ({ ...j }));
+      waterState.selected = null;
+      waterState.revealed = lvl.jugs.map(() => !lvl.mystery);
+      renderWater();
+      const msg = `املئي وعاءً ليصل إلى ${lvl.target} لترات!`;
+      document.getElementById("mystery-text").textContent = msg;
+      speak(msg);
+    }
+
+    function getWaterGuide() {
+      const target = WATER_LEVELS[waterLevelIdx].target;
+      const jugs = waterState.jugs;
+      const matchIdx = jugs.findIndex((j) => j.cur === target);
+      if (matchIdx !== -1) return { done: true, idx: matchIdx };
+
+      // أول خطوة ذكية: لو في كوب مليان له مساحة في وعاء أكبر/مختلف نشاور عليه
+      const sourceIdx = jugs.findIndex((j) => j.cur > 0 && j.cur !== target);
+      if (sourceIdx === -1) return null;
+      const targetIdx = jugs.findIndex((j, i) => i !== sourceIdx && j.cur < j.cap);
+      if (targetIdx === -1) return null;
+      return { from: sourceIdx, to: targetIdx };
+    }
+
+    function renderWater() {
+      const lvl = WATER_LEVELS[waterLevelIdx];
+      const stage = document.getElementById("water-stage");
+      stage.innerHTML = "";
+      const guide = getWaterGuide();
+
+      waterState.jugs.forEach((j, i) => {
+        const card = document.createElement("div");
+        card.className = "jug-card";
+        if (waterState.selected === i) card.classList.add("selected");
+        if (showFullGuide && guide && !guide.done) {
+          if (guide.from === i) card.classList.add("guide-source");
+          if (guide.to === i) card.classList.add("guide-target");
+        }
+
+        const pct = Math.min(100, Math.round((j.cur / j.cap) * 100));
+        const capText = waterState.revealed[i] ? `${j.cur} / ${j.cap}` : `${j.cur} / ؟`;
+
+        card.innerHTML = `
+          <div class="jug-vessel" style="height:${115 + j.cap * 7}px;width:${72 + j.cap * 2}px;">
+            <div class="jug-water" style="height:${pct}%"></div>
+          </div>
+          <div class="jug-label">${j.name}</div>
+          <div class="jug-sub">${capText}</div>
+        `;
+
+        card.addEventListener("click", () => handleJugClick(i));
+        stage.appendChild(card);
+      });
+
+      const badge = document.getElementById("pointer-badge");
+      if (guide && guide.done) {
+        badge.textContent = `🏆 وصلنا للهدف ${lvl.target}!`;
+      } else if (guide) {
+        badge.textContent = `👇 اسكبي من ${waterState.jugs[guide.from].name} إلى ${waterState.jugs[guide.to].name}`;
+      }
+    }
+
+    function handleJugClick(i) {
+      const lvl = WATER_LEVELS[waterLevelIdx];
+      if (waterState.selected === null) {
+        if (waterState.jugs[i].cur === 0) {
+          speak("هذا الوعاء فارغ");
+          return;
+        }
+        waterState.selected = i;
+        waterState.revealed[i] = true;
+        chime(500, 0.12);
+        renderWater();
+        return;
+      }
+
+      if (waterState.selected === i) {
+        waterState.selected = null;
+        renderWater();
+        return;
+      }
+
+      const src = waterState.jugs[waterState.selected];
+      const dst = waterState.jugs[i];
+      const space = dst.cap - dst.cur;
+      const move = Math.min(src.cur, space);
+      src.cur -= move;
+      dst.cur += move;
+      waterState.revealed[waterState.selected] = true;
+      waterState.revealed[i] = true;
+      waterState.selected = null;
+
+      chime(620, 0.22, "sine");
+      speak(`أصبح ${dst.cur}`);
+      renderWater();
+
+      if (waterState.jugs.some((j) => j.cur === lvl.target)) {
+        chime(900, 0.45, "triangle");
+        toast(`💧 رائع! حققتِ ${lvl.target} لترات!`);
+        speak("رائع! نجح اللغز!");
+        setTimeout(() => {
+          waterLevelIdx = (waterLevelIdx + 1) % WATER_LEVELS.length;
+          buildLevelPills();
+          initWater();
+        }, 1600);
+      }
+    }
+
+    function buildLevelPills() {
+      const wrap = document.getElementById("level-pills");
+      wrap.innerHTML = "";
+      const list = currentMode === "maze" ? MAZE_LEVELS : WATER_LEVELS;
+      const activeIdx = currentMode === "maze" ? mazeLevelIdx : waterLevelIdx;
+
+      list.forEach((lvl, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (idx === activeIdx ? " active" : "");
+        btn.textContent = lvl.name;
+        btn.addEventListener("click", () => {
+          if (currentMode === "maze") {
+            mazeLevelIdx = idx;
+            buildLevelPills();
+            initMaze();
+          } else {
+            waterLevelIdx = idx;
+            buildLevelPills();
+            initWater();
+          }
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        currentMode = b.dataset.mode;
+        showFullGuide = false;
+        document.querySelectorAll(".mode-btn").forEach((x) => x.classList.toggle("active", x === b));
+        document.getElementById("panel-maze").classList.toggle("active", currentMode === "maze");
+        document.getElementById("panel-water").classList.toggle("active", currentMode === "water");
+        buildLevelPills();
+        if (currentMode === "maze") initMaze();
+        else initWater();
+      });
     });
 
-    // 3. البيانو
-    const notes = [
-      { label: "دو", freq: 261.63, color: "#ef476f" },
-      { label: "ري", freq: 293.66, color: "#f78c6b" },
-      { label: "مي", freq: 329.63, color: "#ffd166" },
-      { label: "فا", freq: 349.23, color: "#06d6a0" },
-      { label: "صول", freq: 392.00, color: "#118ab2" },
-      { label: "لا", freq: 440.00, color: "#8338ec" }
-    ];
-    const pianoRow = document.getElementById("piano-row");
-    notes.forEach((n) => {
-      const key = document.createElement("button");
-      key.className = "key-btn";
-      key.style.background = n.color;
-      key.textContent = n.label;
-      key.addEventListener("pointerdown", () => playTone(n.freq, "sine", 0.45, 0.25));
-      pianoRow.appendChild(key);
+    document.querySelectorAll(".dir-btn").forEach((b) => {
+      b.addEventListener("click", () => moveMaze(b.dataset.dir));
     });
+
+    document.getElementById("guide-btn").addEventListener("click", () => {
+      showFullGuide = !showFullGuide;
+      chime(700, 0.2);
+      if (currentMode === "maze") renderMaze();
+      else renderWater();
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      showFullGuide = false;
+      if (currentMode === "maze") initMaze();
+      else initWater();
+    });
+
+    document.getElementById("voice-btn").addEventListener("click", (e) => {
+      voiceEnabled = !voiceEnabled;
+      e.target.textContent = voiceEnabled ? "🔊 نطق" : "🔇 صامت";
+    });
+
+    buildLevelPills();
+    initMaze();
   </script>
 </body>
 </html>
