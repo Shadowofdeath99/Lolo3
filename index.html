@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>عالم المرح الصغير</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg, #fff6e5 0%, #e8f7ff 100%);
+      color: #2b2d42;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      z-index: 10;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: #334155;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: #ff7b54;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(255, 123, 84, 0.35);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.95);
+    }
+
+    main {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* وضع البالونات */
+    #balloon-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: radial-gradient(circle at top, #ffffff 0%, #dff4ff 100%);
+      border: 4px solid #fff;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -140px;
+      width: 96px;
+      height: 122px;
+      border-radius: 50% 50% 46% 46%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      cursor: pointer;
+      box-shadow: inset -10px -12px 18px rgba(0, 0, 0, 0.12), 0 10px 18px rgba(0, 0, 0, 0.1);
+      animation: floatUp var(--dur, 6s) linear forwards;
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -26px;
+      width: 3px;
+      height: 28px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(0) translateX(0) rotate(-3deg);
+      }
+      50% {
+        transform: translateY(-55vh) translateX(var(--sway, 18px)) rotate(3deg);
+      }
+      to {
+        transform: translateY(-120vh) translateX(0) rotate(-2deg);
+      }
+    }
+
+    .spark {
+      position: absolute;
+      font-size: 2rem;
+      pointer-events: none;
+      animation: popSpark 0.65s ease-out forwards;
+    }
+
+    @keyframes popSpark {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(2.1) translateY(-35px); opacity: 0; }
+    }
+
+    /* وضع الحيوانات */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(130px, 1fr));
+      gap: 18px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .big-card {
+      border: none;
+      border-radius: 30px;
+      padding: 26px 12px;
+      background: #fff;
+      box-shadow: 0 10px 0 #e2e8f0, 0 16px 24px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .big-card .emoji {
+      font-size: 4.5rem;
+      line-height: 1;
+    }
+
+    .big-card .label {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .big-card:active {
+      transform: translateY(8px);
+      box-shadow: 0 2px 0 #cbd5e1, 0 6px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    /* وضع البيانو */
+    .piano-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 640px;
+      height: 62vh;
+      max-height: 360px;
+    }
+
+    .key-btn {
+      flex: 1;
+      border: none;
+      border-radius: 0 0 28px 28px;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 24px;
+      transition: transform 0.08s ease;
+    }
+
+    .key-btn:active {
+      transform: translateY(8px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .score-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="tab-btn active" data-view="balloons">🎈 بالونات</button>
+    <button class="tab-btn" data-view="animals">🐾 حيوانات</button>
+    <button class="tab-btn" data-view="piano">🎵 موسيقى</button>
+  </header>
+
+  <main>
+    <section id="balloons" class="view active">
+      <div id="balloon-stage">
+        <div class="score-pill">⭐ <span id="score">0</span></div>
+      </div>
+    </section>
+
+    <section id="animals" class="view">
+      <div class="grid-2" id="animals-grid"></div>
+    </section>
+
+    <section id="piano" class="view">
+      <div class="piano-row" id="piano-row"></div>
+    </section>
+  </main>
+
+  <script>
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+
+    function ensureAudio() {
+      if (!ctx) ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+    }
+
+    function playTone(freq, type = "sine", duration = 0.25, volume = 0.22) {
+      ensureAudio();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(volume, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playPop() {
+      ensureAudio();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(320, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.28, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+    }
+
+    // التنقل بين الأوضاع
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.view).classList.add("active");
+      });
+    });
+
+    // 1. البالونات
+    const stage = document.getElementById("balloon-stage");
+    const scoreEl = document.getElementById("score");
+    let score = 0;
+
+    const balloonPalette = [
+      { bg: "#ff6b6b", icon: "⭐" },
+      { bg: "#ffd166", icon: "💛" },
+      { bg: "#4ecdc4", icon: "🌸" },
+      { bg: "#a78bfa", icon: "🦋" },
+      { bg: "#ff9f1c", icon: "☀️" }
+    ];
+
+    function spawnBalloon() {
+      if (!document.getElementById("balloons").classList.contains("active")) return;
+      const item = balloonPalette[Math.floor(Math.random() * balloonPalette.length)];
+      const balloon = document.createElement("div");
+      balloon.className = "balloon";
+      balloon.style.background = item.bg;
+      balloon.style.left = Math.max(6, Math.random() * 76) + "%";
+      balloon.style.setProperty("--dur", (5.2 + Math.random() * 3.5) + "s");
+      balloon.style.setProperty("--sway", (Math.random() > 0.5 ? 24 : -24) + "px");
+      balloon.textContent = item.icon;
+
+      const popHandler = (e) => {
+        e.stopPropagation();
+        playPop();
+        score += 1;
+        scoreEl.textContent = score;
+
+        const rect = balloon.getBoundingClientRect();
+        const sRect = stage.getBoundingClientRect();
+        const spark = document.createElement("div");
+        spark.className = "spark";
+        spark.textContent = "✨";
+        spark.style.left = (rect.left - sRect.left + 24) + "px";
+        spark.style.top = (rect.top - sRect.top + 20) + "px";
+        stage.appendChild(spark);
+        setTimeout(() => spark.remove(), 700);
+
+        balloon.remove();
+      };
+
+      balloon.addEventListener("pointerdown", popHandler);
+      balloon.addEventListener("animationend", () => balloon.remove());
+      stage.appendChild(balloon);
+    }
+
+    for (let i = 0; i < 4; i++) setTimeout(spawnBalloon, i * 450);
+    setInterval(spawnBalloon, 1150);
+
+    // 2. الحيوانات
+    const animals = [
+      { emoji: "🐱", label: "قطة", freq: 660, type: "sine" },
+      { emoji: "🐶", label: "كلب", freq: 240, type: "sawtooth" },
+      { emoji: "🐮", label: "بقرة", freq: 145, type: "triangle" },
+      { emoji: "🦆", label: "بطة", freq: 430, type: "square" }
+    ];
+    const animalsGrid = document.getElementById("animals-grid");
+    animals.forEach((a) => {
+      const card = document.createElement("button");
+      card.className = "big-card";
+      card.innerHTML = `<span class="emoji">${a.emoji}</span><span class="label">${a.label}</span>`;
+      card.addEventListener("pointerdown", () => {
+        playTone(a.freq, a.type, 0.35, 0.16);
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(a.label);
+          u.lang = "ar-SA";
+          speechSynthesis.speak(u);
+        }
+      });
+      animalsGrid.appendChild(card);
+    });
+
+    // 3. البيانو
+    const notes = [
+      { label: "دو", freq: 261.63, color: "#ef476f" },
+      { label: "ري", freq: 293.66, color: "#f78c6b" },
+      { label: "مي", freq: 329.63, color: "#ffd166" },
+      { label: "فا", freq: 349.23, color: "#06d6a0" },
+      { label: "صول", freq: 392.00, color: "#118ab2" },
+      { label: "لا", freq: 440.00, color: "#8338ec" }
+    ];
+    const pianoRow = document.getElementById("piano-row");
+    notes.forEach((n) => {
+      const key = document.createElement("button");
+      key.className = "key-btn";
+      key.style.background = n.color;
+      key.textContent = n.label;
+      key.addEventListener("pointerdown", () => playTone(n.freq, "sine", 0.45, 0.25));
+      pianoRow.appendChild(key);
+    });
+  </script>
+</body>
+</html>
